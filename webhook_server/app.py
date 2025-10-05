@@ -40,16 +40,20 @@ WEBHOOK_SECRET = os.getenv('WEBHOOK_SECRET', '')  # Optional security
 
 # Validate configuration
 if not TELEGRAM_BOT_TOKEN:
-    logger.error("TELEGRAM_BOT_TOKEN not found in environment variables!")
-    raise ValueError("TELEGRAM_BOT_TOKEN is required")
+    logger.warning("⚠️ TELEGRAM_BOT_TOKEN not found in environment variables!")
+    logger.warning("⚠️ Set it in Railway Variables tab")
+else:
+    logger.info(f"✅ TELEGRAM_BOT_TOKEN configured")
 
 if not TELEGRAM_CHAT_ID:
-    logger.error("TELEGRAM_CHAT_ID not found in environment variables!")
-    raise ValueError("TELEGRAM_CHAT_ID is required")
+    logger.warning("⚠️ TELEGRAM_CHAT_ID not found in environment variables!")
+    logger.warning("⚠️ Set it in Railway Variables tab")
+else:
+    logger.info(f"✅ TELEGRAM_CHAT_ID configured: {TELEGRAM_CHAT_ID}")
 
 logger.info(f"✅ Webhook server initialized")
-logger.info(f"📱 Telegram bot ready: @trades_top_bot")
-logger.info(f"💬 Chat ID: {TELEGRAM_CHAT_ID}")
+logger.info(f"📱 Telegram bot: @trades_top_bot")
+logger.info(f"🌍 Environment: {os.getenv('RAILWAY_ENVIRONMENT', 'local')}")
 
 
 def send_telegram_message(message):
@@ -62,6 +66,12 @@ def send_telegram_message(message):
     Returns:
         bool: True if successful, False otherwise
     """
+    # Check if credentials are configured
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        logger.error("❌ Telegram credentials not configured!")
+        logger.error("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Railway Variables")
+        return False
+
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
 
     payload = {
@@ -150,9 +160,13 @@ def health():
     """Detailed health check."""
     return jsonify({
         'status': 'healthy',
-        'telegram_configured': bool(TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID),
+        'telegram_bot_configured': bool(TELEGRAM_BOT_TOKEN),
+        'telegram_chat_configured': bool(TELEGRAM_CHAT_ID),
         'webhook_secret_enabled': bool(WEBHOOK_SECRET),
-        'timestamp': datetime.now().isoformat()
+        'environment': os.getenv('RAILWAY_ENVIRONMENT', 'local'),
+        'timestamp': datetime.now().isoformat(),
+        'bot_token_length': len(TELEGRAM_BOT_TOKEN) if TELEGRAM_BOT_TOKEN else 0,
+        'chat_id': TELEGRAM_CHAT_ID if TELEGRAM_CHAT_ID else 'NOT_SET'
     })
 
 
