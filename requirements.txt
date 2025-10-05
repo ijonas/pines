@@ -1,0 +1,19 @@
+# TradingView to Telegram Webhook Server
+# Python 3.8+ required
+
+# Web Framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# HTTP Requests (for Telegram API)
+requests==2.31.0
+urllib3==2.1.0
+
+# Production WSGI Server
+gunicorn==21.2.0
+
+# Optional: For better logging
+colorlog==6.8.0
