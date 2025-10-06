@@ -719,6 +719,229 @@ Scenario 4: Bearish divergence + MFI > 80
 
 ---
 
+## 9. Market Regime Classifier
+
+### 📋 Indicator Overview
+**File**: `indicators/market_regime_classifier.pine`
+**Type**: Adaptive Strategy Selection / Market Regime Detection
+**Purpose**: Automatically identify current market regime to select optimal trading approach
+
+### 🎯 When to Use
+- When uncertain which strategy to apply
+- To adapt trading style to current market conditions
+- For meta-strategy decision making
+- To avoid using wrong strategy in wrong market type
+
+### ⚙️ Setup Instructions
+
+1. **Add to Chart** (appears in separate pane below price)
+   - Add to any chart
+   - Best on 15m and higher timeframes for regime detection
+
+2. **Key Settings to Adjust**
+   ```
+   Lookback Period: 20 (default) - More bars = smoother regime detection
+   Regime Smoothing: 5 (default) - Higher = less regime switching
+   Volatility Threshold: 70 (default percentile)
+   ADX Trend Threshold: 25 (default)
+   RSI Momentum Threshold: 70 (default)
+   Show Regime Table: true
+   Show Regime Bar: true - Background coloring
+   Show Transitions: true - Markers when regime changes
+   Paint Bars by Regime: false - Colors price bars by regime
+   ```
+
+3. **Visual Indicators**
+   - **Column chart (0-4)**: Current regime number
+   - **Regime strength line**: How strong the current regime is
+   - **Background colors**:
+     - Gray: Range-Bound (0)
+     - Blue: Trending (1)
+     - Purple: Mean Reverting (2)
+     - Red: Volatile (3)
+     - Green: Momentum (4)
+   - **Info table (top right)**: Regime name, strength, metrics
+   - **Triangle signals**: Regime-specific entry/exit signals
+   - **Transition markers (→)**: When regime changes
+
+### 📊 The 5 Market Regimes
+
+**1. Range-Bound (Gray - Regime 0)**
+- **Characteristics**: Low ADX (<20), narrow price range, oscillating
+- **Strategy to use**: VWAP Reversal (fade extremes)
+- **Signals**: Buy at lower BB, sell at upper BB
+- **Example**: Choppy market, price bouncing between levels
+
+**2. Trending (Blue - Regime 1)**
+- **Characteristics**: High ADX (>25), aligned moving averages
+- **Strategy to use**: Momentum Scalper Pro, Breakout Hunter (follow trend)
+- **Signals**: Buy on MA crossovers (SMA 20 > SMA 50)
+- **Example**: Clear uptrend or downtrend with higher highs/lower lows
+
+**3. Mean Reverting (Purple - Regime 2)**
+- **Characteristics**: High RSI oscillations, price near BB bands
+- **Strategy to use**: VWAP Reversal (counter-trade extremes)
+- **Signals**: Buy RSI < 30, sell RSI > 70
+- **Example**: Price whipsawing around center, high oscillation count
+
+**4. Volatile (Red - Regime 3)**
+- **Characteristics**: High ATR percentile (>70th), erratic price action
+- **Strategy to use**: Reduce position size or stay out
+- **Signals**: Warning regime - avoid trading or use wide stops
+- **Example**: News-driven chaos, flash crashes, high volatility events
+
+**5. Momentum (Green - Regime 4)**
+- **Characteristics**: Strong trend + extreme RSI, parabolic moves
+- **Strategy to use**: Momentum Scalper Pro (ride the wave)
+- **Signals**: Buy on rising ROC, sell on falling ROC
+- **Example**: Breakout followed by strong directional move
+
+### 🕐 Multi-Timeframe Usage Strategy
+
+**Critical Concept**: Use a HIGHER timeframe for regime detection than your execution timeframe.
+
+#### Rule of Thumb: 4-12x Higher Timeframe
+
+| Execution Timeframe | Regime Detection Timeframe | Why |
+|---------------------|---------------------------|-----|
+| 5min | **1H (12x)** or 4H (48x) | Stability, context, avoid noise |
+| 15min | 1H or 4H | Reduced whipsaws |
+| 1H | 4H or Daily | Macro regime context |
+
+#### Why Higher Timeframe for Regime?
+
+1. **Stability** - 1H regime changes less frequently, avoiding noise/whipsaws
+2. **Context** - Gives you the "big picture" market condition
+3. **Consistency** - Won't get conflicting regime signals every few bars
+4. **Reduced Churn** - Won't switch strategies mid-trade
+
+#### Recommended Setup for 5-Min Trading
+
+**Three-Timeframe Stack:**
+1. **4H Chart** - Market Regime Classifier (macro regime - optional)
+2. **1H Chart** - Market Regime Classifier (**primary decision**)
+3. **5min Chart** - Execute with the appropriate strategy
+
+#### Example Workflow
+
+**Step 1:** Check 1H Market Regime Classifier
+- Shows: "Trending" regime (blue)
+- ADX: 32 (strong trend)
+- Regime Strength: 75%
+
+**Step 2:** Select strategy based on regime
+- Trending regime → Use "Momentum Scalper Pro" or "Breakout Hunter"
+- Avoid mean reversion strategies
+
+**Step 3:** Execute on 5min chart
+- Add Momentum Scalper Pro to 5min chart
+- Take trades as signals appear
+- Hold until 1H regime changes or target hit
+
+#### When to Use 4H vs 1H for Regime Detection
+
+**Use 1H if:**
+- Day trading (hold 30min - 4 hours)
+- Want to adapt to intraday regime changes
+- Trading volatile instruments (crypto, small caps)
+- Active management style
+
+**Use 4H if:**
+- Swing trading (hold several hours to days)
+- Want maximum stability
+- Trading slower-moving instruments (large-cap stocks, major forex pairs)
+- Passive management style
+
+#### Pro Tip: Multi-Timeframe Display in Pine Script
+
+You can display the 1H regime ON your 5min chart using `request.security()`:
+
+```pinescript
+// Get 1H regime on 5min chart
+htfRegime = request.security(syminfo.tickerid, "60", finalRegime)
+
+// Plot it
+plot(htfRegime, "1H Regime", color=color.blue, linewidth=3)
+```
+
+This way you see the 1H regime context while executing on 5min - best of both worlds!
+
+### 📈 Strategy Selection Based on Regime
+
+```
+Regime 0 (Range-Bound):
+→ Use: VWAP Reversal
+→ Avoid: Breakout Hunter, Momentum strategies
+
+Regime 1 (Trending):
+→ Use: Momentum Scalper Pro, Breakout Hunter
+→ Avoid: Mean reversion strategies
+
+Regime 2 (Mean Reverting):
+→ Use: VWAP Reversal
+→ Avoid: Trend-following strategies
+
+Regime 3 (Volatile):
+→ Use: Reduce size by 50% or stay out
+→ Action: Wait for regime to stabilize
+
+Regime 4 (Momentum):
+→ Use: Momentum Scalper Pro, Breakout Hunter
+→ Action: Ride the momentum, trail stops
+```
+
+### 🎚️ Optimization Tips
+
+| Market Type | Lookback | Smoothing | Vol Threshold | ADX Threshold |
+|-------------|----------|-----------|---------------|---------------|
+| Crypto (volatile) | 15 | 3 | 75 | 30 |
+| Stocks (standard) | 20 | 5 | 70 | 25 |
+| Forex (smooth) | 25 | 7 | 65 | 20 |
+
+**Smoothing Adjustment**:
+- **Lower smoothing (1-3)**: Faster regime changes, more responsive
+- **Higher smoothing (7-10)**: Slower regime changes, more stable
+
+### 📊 Practical Trading Example
+
+**Scenario**: Trading BTCUSDT on 5min chart
+
+**Setup**:
+1. Add Market Regime Classifier to 1H chart
+2. Observe regime over several hours
+3. Current regime: "Trending" (blue, ADX 35)
+
+**Execution**:
+1. Switch to 5min chart
+2. Add Momentum Scalper Pro strategy
+3. Wait for bullish divergence signal
+4. Enter long position
+5. Hold until:
+   - Strategy exit signal, OR
+   - 1H regime changes from "Trending" to "Range-Bound" or "Volatile"
+
+**Result**: By using 1H regime to guide 5min execution, you avoid counter-trend trades and align with the dominant market condition.
+
+### ⚠️ Common Mistakes
+
+- ❌ Using same timeframe for regime and execution (too noisy)
+- ❌ Ignoring regime signals and forcing trades
+- ❌ Switching strategies on every regime bar (use smoothing)
+- ❌ Trading during Volatile regime without reducing size
+- ❌ Using mean reversion in Trending regime
+- ❌ Using trend-following in Range-Bound regime
+
+### 💡 Best Practices
+
+- ✅ Check regime BEFORE entering trades
+- ✅ Use 1H regime for 5min trading
+- ✅ Increase smoothing to avoid regime whipsaws
+- ✅ Reduce position size by 50% during Volatile regime
+- ✅ Only trade when regime matches your strategy type
+- ✅ Monitor regime transitions for early exit signals
+
+---
+
 ## Strategy Combinations
 
 ### Combo 1: Trend Following Setup

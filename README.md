@@ -97,6 +97,12 @@ This repository contains battle-tested Pine Script indicators and strategies spe
 - Accumulation/distribution phases
 - Divergence alerts
 
+#### 5. **Market Regime Classifier** (`market_regime_classifier.pine`)
+- Identifies 5 distinct market regimes automatically
+- Regime-specific trading signals (range, trend, mean-rev, volatile, momentum)
+- Visual table with regime strength and key metrics
+- Adaptive strategy selection based on market conditions
+
 ## 📖 Usage Guide
 
 ### Basic Usage

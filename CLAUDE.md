@@ -142,6 +142,14 @@ When evaluating or creating strategies:
 - Divergence detection between price and MFI
 - **Use Case**: Follow institutional money movements
 
+### 5. Market Regime Classifier (`indicators/market_regime_classifier.pine`)
+**Core Logic**: Automatically identifies current market regime and generates regime-specific signals
+- Classifies into 5 regimes: Range-Bound, Trending, Mean Reverting, Volatile, Momentum
+- Uses composite scoring: ADX, volatility percentile, RSI oscillations, MA alignment, BB position
+- Regime-specific trading signals with visual table display
+- Smoothing to avoid regime whipsaws
+- **Use Case**: Adaptive trading - know which strategy type to use based on current market conditions
+
 ## Strategy Selection Guide
 
 **Choose based on market conditions:**
@@ -152,6 +160,7 @@ When evaluating or creating strategies:
 | Range-bound, choppy | VWAP Reversal | Volume Profile, MTF S/R |
 | Market open (US stocks) | Market Open Surge | Volume Profile, Smart Money Flow |
 | Consolidation before breakout | Breakout Hunter | MTF S/R, Volume Profile |
+| Uncertain market regime | Market Regime Classifier | All indicators (meta-strategy) |
 
 ## Recommended Instruments by Strategy Type
 
